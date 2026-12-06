@@ -78,9 +78,9 @@ export default async function HomePage() {
           select: { score: true, date: true },
         })
       : Promise.resolve([]),
-    prisma.score.groupBy({
-      by: ["userId"],
+    prisma.score.findMany({
       where: { date: { gte: new Date(`${dayKey}T00:00:00.000Z`) } },
+      select: { userId: true },
     }),
   ]);
 
@@ -88,7 +88,7 @@ export default async function HomePage() {
   const gamesPlayed = scores.length;
   const playedDays = new Set(scores.map((score) => getDayKey(score.date)));
   const streak = currentDayStreak(playedDays, dayKey);
-  const playersToday = activeToday.length;
+  const playersToday = new Set(activeToday.map((row) => row.userId)).size;
 
   return (
     <HomeInteractive

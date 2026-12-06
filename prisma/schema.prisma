@@ -1,18 +1,18 @@
 // Prisma schema for «Больше или Меньше»
-// SQLite is the default for a zero-config local start. Switch provider to
-// "postgresql" and point DATABASE_URL at Postgres for production if you like.
+// MongoDB (local single-node replica set for games, free Atlas for hosting).
+// Prisma needs a replica set because it uses transactions.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   email     String   @unique
   name      String
   password  String
@@ -31,7 +31,7 @@ model User {
 }
 
 model Score {
-  id       String   @id @default(cuid())
+  id       String   @id @default(cuid()) @map("_id")
   userId   String
   category String // "SPOTIFY" | "YANDEX" | "MIX"
   kind     String? // "TRACKS" | "ARTISTS"
@@ -48,7 +48,7 @@ model Score {
 }
 
 model Friendship {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid()) @map("_id")
   requesterId String
   addresseeId String
   status      String   @default("PENDING") // "PENDING" | "ACCEPTED"
@@ -64,7 +64,7 @@ model Friendship {
 }
 
 model ProfileComment {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   profileId String
   authorId  String
   body      String
@@ -77,9 +77,9 @@ model ProfileComment {
 }
 
 model CommunityPlaylist {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid()) @map("_id")
   ownerId     String
-  sourceId    String?
+  sourceId    String   @default("")
   name        String
   description String   @default("")
   trackIds    String // JSON array of catalog track ids
@@ -103,7 +103,7 @@ model CommunityPlaylist {
 }
 
 model PlaylistLike {
-  id         String   @id @default(cuid())
+  id         String   @id @default(cuid()) @map("_id")
   userId     String
   playlistId String
   createdAt  DateTime @default(now())
@@ -116,7 +116,7 @@ model PlaylistLike {
 }
 
 model PlaylistSave {
-  id         String   @id @default(cuid())
+  id         String   @id @default(cuid()) @map("_id")
   userId     String
   playlistId String
   createdAt  DateTime @default(now())
@@ -129,7 +129,7 @@ model PlaylistSave {
 }
 
 model Track {
-  id               String   @id @default(cuid())
+  id               String   @id @default(cuid()) @map("_id")
   title            String
   artist           String
   coverUrl         String

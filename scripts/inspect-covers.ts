@@ -3,8 +3,18 @@ import { PrismaClient } from "@prisma/client";
 async function main() {
   const prisma = new PrismaClient();
 
-  const rows = await prisma.track.groupBy({ by: ["category"], _count: true });
-  console.log("by category", rows);
+  const rows = await prisma.track.findMany({
+    select: { category: true },
+  });
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    counts.set(row.category, (counts.get(row.category) ?? 0) + 1);
+  }
+  const byCategory = [...counts].map(([category, count]) => ({
+    category,
+    _count: count,
+  }));
+  console.log("by category", byCategory);
 
   const unsplash = await prisma.track.count({
     where: { coverUrl: { contains: "images.unsplash.com" } },

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
@@ -146,7 +148,7 @@ export async function POST(request: Request) {
     : await prisma.communityPlaylist.create({
         data: {
           ownerId: session.user.id,
-          sourceId: sourceId ?? null,
+          sourceId: sourceId ?? randomUUID(),
           name,
           description,
           trackIds: JSON.stringify(resolvedIds),

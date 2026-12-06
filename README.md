@@ -59,7 +59,7 @@
 
 - Next.js **14.2** (App Router) + React 18 + TypeScript
 - Tailwind CSS
-- Prisma 5 + SQLite (локальный запуск без внешней БД)
+- Prisma 5 + MongoDB (локальный single-node replica set; для хостинга — бесплатный Atlas M0)
 - NextAuth v4 (Credentials, JWT-сессии) + bcryptjs
 - Zod для валидации
 - lucide-react для иконок
@@ -67,7 +67,30 @@
 
 ## Быстрый старт
 
-Требуется Node.js 20+ и npm.
+Требуется Node.js 20+, npm и локальный MongoDB.
+
+### 1. MongoDB
+
+Установите MongoDB Community Server (Windows: `winget install MongoDB.Server`) и
+включите режим **single-node replica set** — Prisma использует транзакции, без
+replica set запросы падают с ошибкой `P2031`.
+
+Добавьте в `mongod.cfg` (рядом с `bin/mongod.exe`):
+
+```yaml
+replication:
+  replSetName: rs0
+```
+
+Перезапустите службу `MongoDB` и один раз инициализируйте набор:
+
+```bash
+mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+```
+
+Проверка: `mongosh --eval "rs.status()"` должен показать `PRIMARY`.
+
+### 2. Приложение
 
 ```bash
 cd higher-or-lower
@@ -102,7 +125,7 @@ npm run dev
 Файл `.env` (не коммитится):
 
 ```dotenv
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="mongodb://127.0.0.1:27017/higher_or_lower?replicaSet=rs0"
 
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="<длинная случайная строка>"
@@ -131,7 +154,7 @@ openssl rand -hex 32
 | `npm run dev` | Запуск dev-сервера |
 | `npm run build` | `prisma generate` + production-сборка |
 | `npm start` | Запуск собранного приложения |
-| `npm run db:push` | Применение схемы Prisma к SQLite |
+| `npm run db:push` | Применение схемы Prisma к MongoDB |
 | `npm run db:seed` | Демо-треки и 3 демо-аккаунта |
 | `npm run db:setup` | `db:push` + `db:seed` |
 | `npm run sync` | Ручная синхронизация Spotify и Яндекс Музыки |
@@ -229,8 +252,9 @@ npm run db:seed
 ```
 
 Seed полностью пересобирает каталог треков: удаляет старые строки и вставляет
-новые пакетами по 100 записей (ограничение SQLite на число переменных в одном
-запросе). Пользователи, результаты и история игр при этом сохраняются.
+новые пакетами по 100 записей (в MongoDB нет `createMany`, поэтому вставка идёт
+параллельными `create`). Пользователи, результаты и история игр при этом
+сохраняются.
 
 Чтобы получить свежий снимок из публичных источников, запустите:
 
@@ -312,16 +336,16 @@ scripts/
 
 ## Деплой
 
-Для production рекомендуется PostgreSQL:
+Локальный MongoDB недоступен из облака, поэтому для production нужен
+**MongoDB Atlas** (бесплатный кластер M0):
 
-1. В `prisma/schema.prisma` замените `provider = "sqlite"` на `"postgresql"`.
-2. Укажите production `DATABASE_URL`.
-3. Выполните `npx prisma db push` (или настройте миграции) и `npm run db:seed`.
-4. Задайте `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `CRON_SECRET`.
-5. Опционально добавьте Spotify credentials.
-
-SQLite подходит для локального запуска, но на Vercel файловая система
-эфемерная — для постоянного хранения пользователей и рейтинга нужна внешняя БД.
+1. Создайте кластер M0 в [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. Создайте пользователя БД и разрешите доступ с IP хостинга (или `0.0.0.0/0`).
+3. Возьмите строку подключения `mongodb+srv://...` и укажите её как
+   `DATABASE_URL`. Atlas уже работает как replica set, менять схему не нужно.
+4. Выполните `npx prisma db push` и `npm run db:seed`.
+5. Задайте `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `CRON_SECRET`.
+6. Опционально добавьте Spotify credentials.
 
 Build command: `npm run build`. Start command: `npm start`.
 

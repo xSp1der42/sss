@@ -62,22 +62,26 @@ async function seedTracks() {
   await prisma.track.deleteMany();
 
   const now = new Date();
-  // SQLite allows at most 999 bound variables per statement; each row binds 9.
+  // MongoDB has no `createMany`, so insert concurrently in batches.
   const batchSize = 100;
   for (let index = 0; index < rows.length; index += batchSize) {
     const batch = rows.slice(index, index + batchSize);
-    await prisma.track.createMany({
-      data: batch.map((track) => ({
-        category: track.category,
-        title: track.title,
-        artist: track.artist,
-        coverUrl: track.coverUrl,
-        platformId: track.platformId,
-        artistPlatformId: track.artistPlatformId ?? null,
-        currentStreams: BigInt(track.streams),
-        lastUpdated: now,
-      })),
-    });
+    await Promise.all(
+      batch.map((track) =>
+        prisma.track.create({
+          data: {
+            category: track.category,
+            title: track.title,
+            artist: track.artist,
+            coverUrl: track.coverUrl,
+            platformId: track.platformId,
+            artistPlatformId: track.artistPlatformId ?? null,
+            currentStreams: BigInt(track.streams),
+            lastUpdated: now,
+          },
+        }),
+      ),
+    );
   }
 
   return rows.length;
@@ -100,14 +104,18 @@ async function seedUsers() {
 
     const existing = await prisma.score.count({ where: { userId: user.id } });
     if (existing === 0) {
-      await prisma.score.createMany({
-        data: demo.scores.map((score) => ({
-          userId: user.id,
-          category: score.category,
-          score: score.score,
-          date: new Date(Date.now() - score.daysAgo * 24 * 60 * 60 * 1000),
-        })),
-      });
+      await Promise.all(
+        demo.scores.map((score) =>
+          prisma.score.create({
+            data: {
+              userId: user.id,
+              category: score.category,
+              score: score.score,
+              date: new Date(Date.now() - score.daysAgo * 24 * 60 * 60 * 1000),
+            },
+          }),
+        ),
+      );
     }
   }
 }

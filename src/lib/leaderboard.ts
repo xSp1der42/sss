@@ -21,42 +21,37 @@ type BestRow = {
 };
 
 async function getBestRows(category: GameFeed): Promise<BestRow[]> {
-  const grouped = await prisma.score.groupBy({
-    by: ["userId"],
-    where: { category },
-    _max: { score: true },
-    _count: { _all: true },
-  });
-
-  if (grouped.length === 0) return [];
-
+  // MongoDB does not support `groupBy`, so aggregate in memory. Rows are sorted
+  // best-score-first, which makes the first hit per user their best result.
   const scoreRows = await prisma.score.findMany({
-    where: {
-      category,
-      userId: { in: grouped.map((group) => group.userId) },
-    },
+    where: { category },
     select: { userId: true, score: true, date: true },
     orderBy: [{ score: "desc" }, { date: "asc" }],
   });
 
-  const firstDate = new Map<string, Date>();
+  if (scoreRows.length === 0) return [];
+
+  const best = new Map<string, BestRow>();
   for (const row of scoreRows) {
-    if (!firstDate.has(row.userId)) firstDate.set(row.userId, row.date);
+    const existing = best.get(row.userId);
+    if (existing) {
+      existing.games += 1;
+    } else {
+      best.set(row.userId, {
+        userId: row.userId,
+        score: row.score,
+        date: row.date,
+        games: 1,
+      });
+    }
   }
 
-  return grouped
-    .map((group) => ({
-      userId: group.userId,
-      score: group._max.score ?? 0,
-      games: group._count._all,
-      date: firstDate.get(group.userId) ?? new Date(0),
-    }))
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.date.getTime() - b.date.getTime() ||
-        a.userId.localeCompare(b.userId),
-    );
+  return [...best.values()].sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.date.getTime() - b.date.getTime() ||
+      a.userId.localeCompare(b.userId),
+  );
 }
 
 function rankRows(rows: BestRow[]): Array<BestRow & { rank: number }> {
