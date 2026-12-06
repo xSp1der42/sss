@@ -1,0 +1,40 @@
+{
+  "name": "higher-or-lower",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:setup": "prisma db push && tsx prisma/seed.ts",
+    "sync": "tsx scripts/sync-tracks.ts",
+    "generate:seed": "node scripts/generate-seed.mjs",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "5.22.0",
+    "bcryptjs": "2.4.3",
+    "clsx": "2.1.1",
+    "lucide-react": "0.468.0",
+    "next": "^14.2.35",
+    "next-auth": "^4.24.15",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/node": "22.10.2",
+    "@types/react": "18.3.14",
+    "@types/react-dom": "18.3.2",
+    "autoprefixer": "10.4.20",
+    "dotenv": "16.4.7",
+    "postcss": "8.4.49",
+    "prisma": "5.22.0",
+    "tailwindcss": "3.4.16",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
+  }
+}
