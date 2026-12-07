@@ -76,16 +76,14 @@ export function HomeInteractive({
     }
   }, []);
 
-  const isPlayable = activeCategory === "SPOTIFY" || activeCategory === "YANDEX";
   const activeFeed: GameFeed = activeCategory === "YANDEX" ? "YANDEX" : "SPOTIFY";
   const playConfig: GameConfig = {
     ...(savedConfig ?? DEFAULT_GAME_CONFIG),
     feed: activeFeed,
   };
   const playHref = `/solo?${gameConfigToQuery(playConfig)}`;
-  const playLabel = !isPlayable
-    ? "Играть в Spotify"
-    : currentMeta.id === "YANDEX"
+  const playLabel =
+    currentMeta.id === "YANDEX"
       ? "Играть в Яндекс Музыке"
       : `Играть в ${currentMeta.label}`;
 

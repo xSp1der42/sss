@@ -2,10 +2,6 @@ export const ACTIVE_CATEGORIES = ["SPOTIFY", "YANDEX"] as const;
 
 export type Category = (typeof ACTIVE_CATEGORIES)[number];
 
-export type LockedCategory = "MOVIES" | "SERIES" | "YOUTUBE";
-
-export type CategoryTab = Category | LockedCategory;
-
 type CategoryMeta = {
   id: Category;
   label: string;
@@ -40,27 +36,6 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     accent: "#ffb800",
     accentSoft: "rgba(255, 184, 0, 0.14)",
     source: "Яндекс Музыка · статистика артиста",
-  },
-};
-
-export const LOCKED_TABS: Array<{ id: LockedCategory; label: string }> = [
-  { id: "MOVIES", label: "Фильмы" },
-  { id: "SERIES", label: "Сериалы" },
-  { id: "YOUTUBE", label: "YouTube Видео" },
-];
-
-export const LOCKED_COPY: Record<LockedCategory, { title: string; text: string }> = {
-  MOVIES: {
-    title: "Фильмы — скоро",
-    text: "Сравнение кассовых сборов и зрительских оценок уже в разработке. Категория откроется вместе со следующим обновлением базы.",
-  },
-  SERIES: {
-    title: "Сериалы — скоро",
-    text: "Готовим базу просмотров и рейтингов сериалов. Пока можно тренироваться на Spotify и Яндекс Музыке.",
-  },
-  YOUTUBE: {
-    title: "YouTube Видео — скоро",
-    text: "Считаем просмотры и готовим самую узнаваемую подборку видео. Категория появится в следующем релизе.",
   },
 };
 

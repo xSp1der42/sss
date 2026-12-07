@@ -8,9 +8,6 @@ import { useState } from "react";
 
 type Mode = "login" | "register";
 
-const DEMO_EMAIL = "demo@higherlower.app";
-const DEMO_PASSWORD = "demo12345";
-
 function FieldLabel({
   htmlFor,
   children,
@@ -196,32 +193,6 @@ export function AuthForm({
               : "Зарегистрироваться"}
         </button>
       </form>
-
-      {isLogin ? (
-        <div className="mt-5 rounded-2xl border border-dashed border-white/[0.09] bg-white/[0.015] px-4 py-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/32">
-                Демо-доступ
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-white/55">
-                {DEMO_EMAIL} · {DEMO_PASSWORD}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail(DEMO_EMAIL);
-                setPassword(DEMO_PASSWORD);
-                setError(null);
-              }}
-              className="rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-2 text-[10px] font-medium uppercase tracking-[0.1em] text-white/50 transition hover:border-white/20 hover:text-paper active:scale-95"
-            >
-              Подставить
-            </button>
-          </div>
-        </div>
-      ) : null}
 
       <p className="mt-6 text-center text-[12px] text-white/35">
         {isLogin ? "Ещё нет аккаунта?" : "Уже есть аккаунт?"}{" "}

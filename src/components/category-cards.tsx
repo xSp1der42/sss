@@ -2,12 +2,8 @@
 
 import { ArrowRight } from "lucide-react";
 import clsx from "clsx";
-import { useState } from "react";
 
-import { Modal } from "@/components/modal";
-import { LOCKED_COPY, type LockedCategory } from "@/lib/categories";
-
-export type CategoryId = "SPOTIFY" | "YANDEX" | "MOVIES" | "SERIES" | "YOUTUBE";
+export type CategoryId = "SPOTIFY" | "YANDEX";
 
 export type CategoryItem = {
   id: CategoryId;
@@ -20,7 +16,6 @@ export type CategoryItem = {
   cardBg: string;
   cardBorder: string;
   icon: React.ReactNode;
-  locked?: boolean;
 };
 
 export type CategoryCardItem = CategoryItem;
@@ -42,39 +37,6 @@ function YandexIcon() {
     <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-[#ffc700] drop-shadow-[0_0_12px_rgba(255,199,0,0.5)]">
       <svg viewBox="0 0 24 24" width={38} height={38} fill="currentColor" aria-hidden>
         <path d="M12 0l1.8 4.8 4.6-2.4-1.1 5 5 1.1-2.4 4.6 4.8 1.8-4.8 1.8 2.4 4.6-5 1.1 1.1 5-4.6-2.4L12 24l-1.8-4.8-4.6 2.4 1.1-5-5-1.1 2.4-4.6L0 12l4.8-1.8-2.4-4.6 5-1.1-1.1-5 4.6 2.4z" />
-      </svg>
-    </div>
-  );
-}
-
-// 3. Иконка Фильмов (синяя хлопушка)
-function MoviesIcon() {
-  return (
-    <div className="grid h-12 w-12 shrink-0 place-items-center text-[#2196f3] drop-shadow-[0_0_12px_rgba(33,150,243,0.5)]">
-      <svg viewBox="0 0 24 24" width={36} height={36} fill="currentColor" aria-hidden>
-        <path d="M20 4h-3.17l2 4h-3.66l-2-4H11.5l2 4H9.83l-2-4H5.5l2 4H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 12.5v-7l6 3.5-6 3.5z" />
-      </svg>
-    </div>
-  );
-}
-
-// 4. Иконка Сериалов (фиолетовый монитор)
-function SeriesIcon() {
-  return (
-    <div className="grid h-12 w-12 shrink-0 place-items-center text-[#b829ea] drop-shadow-[0_0_12px_rgba(184,41,234,0.5)]">
-      <svg viewBox="0 0 24 24" width={38} height={38} fill="currentColor" aria-hidden>
-        <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zm-11-2l6-4.5L10 8v7z" />
-      </svg>
-    </div>
-  );
-}
-
-// 5. Иконка YouTube (красная плашка)
-function YoutubeIcon() {
-  return (
-    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#ff0000] text-white shadow-[0_0_16px_rgba(255,0,0,0.4)]">
-      <svg viewBox="0 0 24 24" width={26} height={26} fill="currentColor" aria-hidden>
-        <path d="M10 15l5.5-3L10 9v6z" />
       </svg>
     </div>
   );
@@ -107,48 +69,6 @@ export const CATEGORIES: CategoryItem[] = [
     cardBorder: "rgba(255, 184, 0, 0.35)",
     icon: <YandexIcon />,
   },
-  {
-    id: "MOVIES",
-    label: "Фильмы",
-    hint: "Просмотры фильмов",
-    accent: "#2196f3",
-    accentSoft: "rgba(33, 150, 243, 0.22)",
-    glow: "rgba(33, 150, 243, 0.55)",
-    btnText: "#ffffff",
-    cardBg:
-      "radial-gradient(100% 120% at 0% 50%, rgba(33, 150, 243, 0.28) 0%, rgba(6, 35, 68, 0.75) 50%, rgba(6, 10, 16, 0.95) 100%)",
-    cardBorder: "rgba(33, 150, 243, 0.35)",
-    icon: <MoviesIcon />,
-    locked: true,
-  },
-  {
-    id: "SERIES",
-    label: "Сериалы",
-    hint: "Просмотры сериалов",
-    accent: "#b829ea",
-    accentSoft: "rgba(184, 41, 234, 0.22)",
-    glow: "rgba(184, 41, 234, 0.55)",
-    btnText: "#ffffff",
-    cardBg:
-      "radial-gradient(100% 120% at 0% 50%, rgba(184, 41, 234, 0.28) 0%, rgba(42, 8, 56, 0.75) 50%, rgba(12, 6, 16, 0.95) 100%)",
-    cardBorder: "rgba(184, 41, 234, 0.35)",
-    icon: <SeriesIcon />,
-    locked: true,
-  },
-  {
-    id: "YOUTUBE",
-    label: "YouTube Видео",
-    hint: "Просмотры видео",
-    accent: "#ff0033",
-    accentSoft: "rgba(255, 0, 51, 0.22)",
-    glow: "rgba(255, 0, 51, 0.55)",
-    btnText: "#ffffff",
-    cardBg:
-      "radial-gradient(100% 120% at 0% 50%, rgba(255, 0, 51, 0.28) 0%, rgba(56, 6, 14, 0.75) 50%, rgba(16, 6, 8, 0.95) 100%)",
-    cardBorder: "rgba(255, 0, 51, 0.35)",
-    icon: <YoutubeIcon />,
-    locked: true,
-  },
 ];
 
 export const CATEGORY_CARDS = CATEGORIES;
@@ -160,91 +80,54 @@ export function CategoryCards({
   activeCategory: CategoryId;
   onSelectCategory: (id: CategoryId) => void;
 }) {
-  const [modalCategory, setModalCategory] = useState<LockedCategory | null>(null);
-
   return (
-    <>
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5 xl:gap-4">
-        {CATEGORIES.map((cat) => {
-          const isActive = activeCategory === cat.id;
+    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:gap-4">
+      {CATEGORIES.map((cat) => {
+        const isActive = activeCategory === cat.id;
 
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => {
-                onSelectCategory(cat.id);
-                if (cat.locked) {
-                  setModalCategory(cat.id as LockedCategory);
-                }
-              }}
-              aria-pressed={isActive}
-              style={{
-                background: cat.cardBg,
-                borderColor: isActive ? cat.accent : cat.cardBorder,
-                boxShadow: isActive
-                  ? `0 0 32px -4px ${cat.glow}, inset 0 0 0 1.5px ${cat.accent}`
-                  : `0 4px 20px -8px rgba(0, 0, 0, 0.6)`,
-              }}
-              className={clsx(
-                "group relative flex h-[88px] xl:h-[94px] items-center justify-between rounded-[22px] border px-4 py-3 text-left transition-all duration-300",
-                isActive ? "scale-[1.02]" : "hover:scale-[1.025]",
-              )}
-            >
-              {cat.locked ? (
-                <span className="absolute -top-2.5 right-4 z-10 rounded-full border border-white/10 bg-[#14151a] px-2.5 py-0.5 text-[9.5px] font-medium tracking-wide text-white/70 shadow-md">
-                  Скоро
-                </span>
-              ) : null}
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => onSelectCategory(cat.id)}
+            aria-pressed={isActive}
+            style={{
+              background: cat.cardBg,
+              borderColor: isActive ? cat.accent : cat.cardBorder,
+              boxShadow: isActive
+                ? `0 0 32px -4px ${cat.glow}, inset 0 0 0 1.5px ${cat.accent}`
+                : `0 4px 20px -8px rgba(0, 0, 0, 0.6)`,
+            }}
+            className={clsx(
+              "group relative flex h-[88px] xl:h-[94px] items-center justify-between rounded-[22px] border px-4 py-3 text-left transition-all duration-300",
+              isActive ? "scale-[1.02]" : "hover:scale-[1.025]",
+            )}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              {cat.icon}
 
-              <div className="flex items-center gap-3.5 min-w-0">
-                {cat.icon}
-
-                <div className="min-w-0 pr-2">
-                  <p className="truncate text-[15px] xl:text-[16px] font-bold text-white leading-tight">
-                    {cat.label}
-                  </p>
-                  <p className="mt-1 truncate text-[11px] xl:text-[12px] text-white/45 leading-tight">
-                    {cat.hint}
-                  </p>
-                </div>
+              <div className="min-w-0 pr-2">
+                <p className="truncate text-[15px] xl:text-[16px] font-bold text-white leading-tight">
+                  {cat.label}
+                </p>
+                <p className="mt-1 truncate text-[11px] xl:text-[12px] text-white/45 leading-tight">
+                  {cat.hint}
+                </p>
               </div>
+            </div>
 
-              <span
-                style={{
-                  background: isActive ? cat.accent : "rgba(255, 255, 255, 0.08)",
-                  color: isActive ? cat.btnText : "rgba(255, 255, 255, 0.7)",
-                }}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-300"
-              >
-                <ArrowRight size={14} />
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <Modal
-        open={modalCategory !== null}
-        onClose={() => setModalCategory(null)}
-        eyebrow="Категория в разработке"
-        title={modalCategory ? LOCKED_COPY[modalCategory].title : ""}
-        accent={modalCategory ? CATEGORIES.find((card) => card.id === modalCategory)?.accent : undefined}
-      >
-        <p className="text-[14px] leading-relaxed text-white/60">
-          {modalCategory ? LOCKED_COPY[modalCategory].text : ""}
-        </p>
-        <div className="mt-5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 text-[13px] leading-relaxed text-white/50">
-          Тема интерфейса переключена! А пока Spotify и Яндекс Музыка уже доступны для игры на реальных данных.
-        </div>
-        <button
-          type="button"
-          onClick={() => setModalCategory(null)}
-          className="btn btn-primary mt-5 h-11 w-full text-sm"
-        >
-          Понятно
-        </button>
-      </Modal>
-    </>
+            <span
+              style={{
+                background: isActive ? cat.accent : "rgba(255, 255, 255, 0.08)",
+                color: isActive ? cat.btnText : "rgba(255, 255, 255, 0.7)",
+              }}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors duration-300"
+            >
+              <ArrowRight size={14} />
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
