@@ -67,9 +67,23 @@
 
 ## Быстрый старт
 
-Требуется Node.js 20+, npm и локальный MongoDB.
+Требуется Node.js 20+ и MongoDB — облачный **Atlas** (рекомендуется, нужен для
+деплоя) или локальный сервер.
 
-### 1. MongoDB
+### 1. MongoDB Atlas (облако)
+
+1. Создайте бесплатный кластер **M0** на [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. В **Database Access** создайте пользователя БД.
+3. В **Network Access** добавьте `0.0.0.0/0` (нужно для Render) или IP сервера.
+4. В **Connect → Drivers** скопируйте строку подключения:
+
+```dotenv
+DATABASE_URL="mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/higher_or_lower?retryWrites=true&w=majority"
+```
+
+Atlas уже работает как replica set, дополнительная настройка не нужна.
+
+### 1b. Локальный MongoDB (альтернатива)
 
 Установите MongoDB Community Server (Windows: `winget install MongoDB.Server`) и
 включите режим **single-node replica set** — Prisma использует транзакции, без
