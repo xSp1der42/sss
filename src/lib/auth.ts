@@ -11,14 +11,16 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       name: "credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
+        email: { label: "Email или никнейм", type: "text" },
         password: { label: "Пароль", type: "password" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials.password) return null;
 
-        const email = credentials.email.trim().toLowerCase();
-        const user = await prisma.user.findUnique({ where: { email } });
+        const identifier = credentials.email.trim().toLowerCase();
+        const user = identifier.includes("@")
+          ? await prisma.user.findUnique({ where: { email: identifier } })
+          : await prisma.user.findUnique({ where: { username: identifier } });
         if (!user) return null;
 
         const valid = await bcrypt.compare(credentials.password, user.password);

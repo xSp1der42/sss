@@ -19,6 +19,7 @@ export async function GET() {
     select: {
       id: true,
       name: true,
+      username: true,
       email: true,
       avatar: true,
       bio: true,
@@ -54,8 +55,26 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const data: { name?: string; bio?: string | null; avatar?: string | null } = {};
+  const data: {
+    name?: string;
+    username?: string;
+    bio?: string | null;
+    avatar?: string | null;
+  } = {};
   if (parsed.data.name !== undefined) data.name = parsed.data.name;
+  if (parsed.data.username !== undefined) {
+    const taken = await prisma.user.findFirst({
+      where: { username: parsed.data.username, id: { not: session.user.id } },
+      select: { id: true },
+    });
+    if (taken) {
+      return NextResponse.json(
+        { error: "Этот никнейм уже занят" },
+        { status: 409 },
+      );
+    }
+    data.username = parsed.data.username;
+  }
   if (parsed.data.bio !== undefined) data.bio = parsed.data.bio.trim() || null;
   if (parsed.data.avatar !== undefined) {
     data.avatar = parsed.data.avatar.trim() === "" ? null : parsed.data.avatar.trim();
@@ -67,6 +86,7 @@ export async function PATCH(request: Request) {
     select: {
       id: true,
       name: true,
+      username: true,
       email: true,
       avatar: true,
       bio: true,

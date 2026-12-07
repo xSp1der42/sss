@@ -2,12 +2,24 @@ import { z } from "zod";
 
 import { GAME_FEEDS, GAME_KINDS, GAME_MODES } from "@/lib/game-config";
 
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, "Никнейм должен быть не короче 3 символов")
+  .max(20, "Никнейм должен быть не длиннее 20 символов")
+  .regex(
+    /^[a-zа-яё0-9_]+$/u,
+    "Никнейм: только буквы, цифры и подчёркивание",
+  );
+
 export const registerSchema = z.object({
   name: z
     .string()
     .trim()
     .min(2, "Имя должно быть не короче 2 символов")
     .max(40, "Имя должно быть не длиннее 40 символов"),
+  username: usernameSchema,
   email: z.string().trim().toLowerCase().email("Введите корректный email").max(120),
   password: z
     .string()
@@ -16,7 +28,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  identifier: z.string().trim().toLowerCase().min(3, "Введите email или никнейм").max(120),
   password: z.string().min(1),
 });
 
@@ -39,9 +51,10 @@ export const profileUpdateSchema = z
     name: z
       .string()
       .trim()
-      .min(2, "Ник должен быть не короче 2 символов")
-      .max(40, "Ник должен быть не длиннее 40 символов")
+      .min(2, "Имя должно быть не короче 2 символов")
+      .max(40, "Имя должно быть не длиннее 40 символов")
       .optional(),
+    username: usernameSchema.optional(),
     bio: z.string().trim().max(280, "Описание до 280 символов").optional(),
     avatar: z
       .string()
@@ -59,6 +72,7 @@ export const profileUpdateSchema = z
   .refine(
     (value) =>
       value.name !== undefined ||
+      value.username !== undefined ||
       value.bio !== undefined ||
       value.avatar !== undefined,
     "Нет данных для обновления",

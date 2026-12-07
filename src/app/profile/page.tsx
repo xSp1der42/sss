@@ -78,6 +78,7 @@ export default async function ProfilePage() {
         select: {
           id: true,
           name: true,
+          username: true,
           email: true,
           avatar: true,
           bio: true,
@@ -217,6 +218,7 @@ export default async function ProfilePage() {
         user={{
           id: user.id,
           name: user.name,
+          username: user.username,
           email: user.email,
           avatar: user.avatar,
           bio: user.bio,

@@ -36,6 +36,7 @@ export function AuthForm({
   const isLogin = mode === "login";
 
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -50,8 +51,12 @@ export function AuthForm({
       setError("Имя должно быть не короче 2 символов");
       return;
     }
+    if (!isLogin && !/^[a-zа-яё0-9_]{3,20}$/u.test(username.trim().toLowerCase())) {
+      setError("Никнейм: 3–20 символов, буквы, цифры и подчёркивание");
+      return;
+    }
     if (!email.trim() || !password) {
-      setError("Заполните email и пароль");
+      setError(isLogin ? "Заполните email или никнейм и пароль" : "Заполните email и пароль");
       return;
     }
 
@@ -61,7 +66,7 @@ export function AuthForm({
         const response = await fetch("/api/register", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name: name.trim(), email, password }),
+          body: JSON.stringify({ name: name.trim(), username: username.trim().toLowerCase(), email, password }),
         });
         const data = (await response.json()) as { error?: string };
         if (!response.ok) {
@@ -79,7 +84,7 @@ export function AuthForm({
       if (!result || result.error) {
         throw new Error(
           isLogin
-            ? "Неверный email или пароль"
+            ? "Неверный email, никнейм или пароль"
             : "Аккаунт создан, но войти автоматически не удалось. Войдите вручную.",
         );
       }
@@ -123,14 +128,36 @@ export function AuthForm({
           </div>
         ) : null}
 
+        {!isLogin ? (
+          <div>
+            <FieldLabel htmlFor="username">Никнейм</FieldLabel>
+            <input
+              id="username"
+              className="field"
+              type="text"
+              placeholder="например, musicfan"
+              autoComplete="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              minLength={3}
+              maxLength={20}
+              required
+            />
+            <p className="mt-1.5 text-[10.5px] leading-relaxed text-white/30">
+              3–20 символов: латиница, кириллица, цифры и подчёркивание. По нему
+              можно будет входить и находить вас в рейтинге.
+            </p>
+          </div>
+        ) : null}
+
         <div>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="email">{isLogin ? "Email или никнейм" : "Email"}</FieldLabel>
           <input
             id="email"
             className="field"
-            type="email"
-            placeholder="you@example.com"
-            autoComplete="email"
+            type={isLogin ? "text" : "email"}
+            placeholder={isLogin ? "you@example.com или musicfan" : "you@example.com"}
+            autoComplete={isLogin ? "username" : "email"}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             maxLength={120}

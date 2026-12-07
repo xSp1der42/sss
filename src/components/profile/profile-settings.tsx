@@ -32,6 +32,7 @@ import {
 type SettingsUser = {
   id: string;
   name: string;
+  username: string;
   email: string;
   avatar: string | null;
   bio: string | null;
@@ -105,6 +106,7 @@ export function ProfileSettings({
 }) {
   const [tab, setTab] = useState<Tab>("profile");
   const [name, setName] = useState(user.name);
+  const [username, setUsername] = useState(user.username);
   const [bio, setBio] = useState(user.bio ?? "");
   const [avatar, setAvatar] = useState(user.avatar ?? "");
   const [custom, setCustom] = useState<CustomizationSettings>(DEFAULT_CUSTOMIZATION);
@@ -117,6 +119,7 @@ export function ProfileSettings({
   useEffect(() => {
     if (!open) return;
     setName(user.name);
+    setUsername(user.username);
     setBio(user.bio ?? "");
     setAvatar(user.avatar ?? "");
     setMessage(null);
@@ -124,7 +127,7 @@ export function ProfileSettings({
     setAvatarBusy(false);
     setTab("profile");
     setCustom(readCustomization());
-  }, [open, user.name, user.bio, user.avatar]);
+  }, [open, user.name, user.username, user.bio, user.avatar]);
 
   useEffect(() => {
     if (!open) return;
@@ -175,6 +178,7 @@ export function ProfileSettings({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
+          username: username.trim().toLowerCase(),
           bio: bio.trim() === "" ? null : bio.trim(),
           avatar: avatar.trim() === "" ? null : avatar.trim(),
         }),
@@ -312,13 +316,34 @@ export function ProfileSettings({
               </div>
 
               <label className="block">
-                <span className="text-[11px] text-white/40">Ник</span>
+                <span className="text-[11px] text-white/40">Имя</span>
                 <input
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   className="field mt-1.5 text-[13px]"
-                  placeholder="Ник"
+                  placeholder="Как вас называть"
+                  maxLength={40}
                 />
+              </label>
+
+              <label className="block">
+                <span className="text-[11px] text-white/40">Никнейм</span>
+                <div className="relative mt-1.5">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-white/30">
+                    @
+                  </span>
+                  <input
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    className="field pl-8 text-[13px]"
+                    placeholder="musicfan"
+                    minLength={3}
+                    maxLength={20}
+                  />
+                </div>
+                <span className="mt-1 block text-[10px] text-white/25">
+                  3–20 символов: буквы, цифры и подчёркивание. По нему можно входить.
+                </span>
               </label>
 
               <label className="block">

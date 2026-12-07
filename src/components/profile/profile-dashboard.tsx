@@ -40,6 +40,7 @@ import {
 type User = {
   id: string;
   name: string;
+  username: string;
   email: string;
   avatar: string | null;
   bio: string | null;
@@ -453,6 +454,7 @@ export function ProfileDashboard({
 
           <div className="min-w-0 flex-1">
             <h1 className="text-[18px] font-semibold text-white">{user.name}</h1>
+            <p className="mt-0.5 text-[12px] font-medium text-white/45">@{user.username}</p>
             <p className="text-[13px] text-white/40">{user.email}</p>
             {user.bio ? (
               <p className="mt-2 max-w-[640px] text-[13px] leading-relaxed text-white/55">

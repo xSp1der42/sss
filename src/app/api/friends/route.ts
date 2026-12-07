@@ -106,10 +106,11 @@ export async function POST(request: Request) {
       where: {
         OR: [
           { email: parsed.data.query.toLowerCase() },
+          { username: parsed.data.query.trim().toLowerCase() },
           { name: { contains: parsed.data.query } },
         ],
       },
-      select: { id: true, name: true, email: true, avatar: true },
+      select: { id: true, name: true, username: true, email: true, avatar: true },
     });
 
     if (!target) {

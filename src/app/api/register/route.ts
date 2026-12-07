@@ -22,22 +22,46 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, password } = parsed.data;
+  const { name, username, email, password } = parsed.data;
 
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
+  const [emailTaken, usernameTaken] = await Promise.all([
+    prisma.user.findUnique({ where: { email } }),
+    prisma.user.findUnique({ where: { username } }),
+  ]);
+  if (emailTaken) {
     return NextResponse.json(
       { error: "Аккаунт с таким email уже существует" },
+      { status: 409 },
+    );
+  }
+  if (usernameTaken) {
+    return NextResponse.json(
+      { error: "Этот никнейм уже занят" },
       { status: 409 },
     );
   }
 
   const hash = await bcrypt.hash(password, 12);
 
-  const user = await prisma.user.create({
-    data: { name, email, password: hash },
-    select: { id: true, name: true, email: true },
-  });
+  try {
+    const user = await prisma.user.create({
+      data: { name, username, email, password: hash },
+      select: { id: true, name: true, username: true, email: true },
+    });
 
-  return NextResponse.json({ user }, { status: 201 });
+    return NextResponse.json({ user }, { status: 201 });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { code?: string }).code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "Email или никнейм уже заняты" },
+        { status: 409 },
+      );
+    }
+    throw error;
+  }
 }

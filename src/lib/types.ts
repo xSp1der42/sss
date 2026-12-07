@@ -48,6 +48,7 @@ export type LastResult = {
 export type LeaderboardRow = {
   userId: string;
   name: string;
+  username: string;
   avatar: string | null;
   score: number;
   date: string;

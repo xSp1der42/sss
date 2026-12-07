@@ -76,7 +76,14 @@ function BoardCard({
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.08] text-[12px] font-bold">
                   {row.name[0]}
                 </span>
-                <span className="truncate font-semibold text-white">{row.name}</span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold text-white">
+                    {row.name}
+                  </span>
+                  <span className="block truncate text-[11px] text-white/35">
+                    @{row.username}
+                  </span>
+                </span>
               </div>
               <span
                 className={`shrink-0 font-mono text-[16px] font-black tabular ${textClass}`}
