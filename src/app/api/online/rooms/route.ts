@@ -71,5 +71,5 @@ export async function POST(request: Request) {
   const code = makeRoomCode();
   const room = createRoom(code, playerId, user.name ?? "Игрок", config);
 
-  return NextResponse.json({ room, playerId });
+  return NextResponse.json({ room, playerId }, { status: 201 });
 }
