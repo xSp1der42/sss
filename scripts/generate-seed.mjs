@@ -691,18 +691,29 @@ async function buildYandex(spotifyTracks) {
     3,
     async (artist) => {
       try {
+        // Fetch the full track list so tracks that charted but are not in the
+        // first page still make it into the seed.
         const tracks = await yandexRequest(
-          `https://api.music.yandex.net/artists/${artist.artistId}/tracks?page=0&pageSize=50`,
+          `https://api.music.yandex.net/artists/${artist.artistId}/tracks?page=0&pageSize=1000`,
         ).then((data) => data?.result?.tracks ?? []);
 
         const picked = [];
         const seenTitles = new Set();
+        const candidates = tracks.filter(
+          (track) =>
+            track?.id &&
+            track.title &&
+            (track.durationMs ?? 0) > 90_000 &&
+            track.available !== false,
+        );
+        // Real per-track numbers only exist for charted tracks, so those are
+        // always kept before filling the rest of the artist quota.
+        const ordered = [
+          ...candidates.filter((track) => (track.chart?.listeners ?? 0) > 0),
+          ...candidates.filter((track) => !((track.chart?.listeners ?? 0) > 0)),
+        ];
 
-        for (const track of tracks) {
-          if (!track?.id || !track.title) continue;
-          if ((track.durationMs ?? 0) <= 90_000) continue;
-          if (track.available === false) continue;
-
+        for (const track of ordered) {
           const key = norm(track.title);
           if (!key || seenTitles.has(key)) continue;
           seenTitles.add(key);
@@ -715,7 +726,8 @@ async function buildYandex(spotifyTracks) {
             coverUrl:
               yandexCover(track) ??
               FALLBACK_COVERS[picked.length % FALLBACK_COVERS.length],
-            streams: artist.listeners,
+            streams: track.chart?.listeners ?? 0,
+            artistListeners: artist.listeners,
           });
 
           if (picked.length >= YANDEX_TRACKS_PER_ARTIST) break;
@@ -744,7 +756,11 @@ async function buildYandex(spotifyTracks) {
     if (!byName.has(key)) byName.set(key, track);
   }
 
-  const result = [...byName.values()].sort((a, b) => b.streams - a.streams);
+  const result = [...byName.values()].sort(
+    (a, b) =>
+      (b.artistListeners ?? 0) - (a.artistListeners ?? 0) ||
+      b.streams - a.streams,
+  );
   console.log(`Yandex tracks: ${result.length}`);
   return result;
 }
@@ -757,7 +773,8 @@ const main = async () => {
 // Snapshot: ${new Date().toISOString()}
 // Spotify - every available track with >= 50,000,000 cumulative chart streams (Kworb).
 // Yandex Music - tracks by artists with >= 1,000,000 monthly listeners.
-// Yandex values are artist monthly listeners, not per-track plays.
+// Yandex \`streams\` are the track's own chart listeners (0 when the public API
+// exposes no per-track value); \`artistListeners\` keeps the artist audience.
 
 export type SeedTrack = {
   title: string;
@@ -766,6 +783,7 @@ export type SeedTrack = {
   platformId: string;
   artistPlatformId?: string;
   streams: number;
+  artistListeners?: number;
 };
 
 `;

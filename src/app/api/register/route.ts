@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, username, email, password } = parsed.data;
+  const { username, email, password } = parsed.data;
 
   const [emailTaken, usernameTaken] = await Promise.all([
     prisma.user.findUnique({ where: { email } }),
@@ -45,8 +45,8 @@ export async function POST(request: Request) {
 
   try {
     const user = await prisma.user.create({
-      data: { name, username, email, password: hash },
-      select: { id: true, name: true, username: true, email: true },
+      data: { username, email, password: hash },
+      select: { id: true, username: true, email: true },
     });
 
     return NextResponse.json({ user }, { status: 201 });

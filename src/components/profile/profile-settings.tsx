@@ -31,7 +31,6 @@ import {
 
 type SettingsUser = {
   id: string;
-  name: string;
   username: string;
   email: string;
   avatar: string | null;
@@ -105,7 +104,6 @@ export function ProfileSettings({
   onSaved: (user: SettingsUser) => void;
 }) {
   const [tab, setTab] = useState<Tab>("profile");
-  const [name, setName] = useState(user.name);
   const [username, setUsername] = useState(user.username);
   const [bio, setBio] = useState(user.bio ?? "");
   const [avatar, setAvatar] = useState(user.avatar ?? "");
@@ -118,7 +116,6 @@ export function ProfileSettings({
 
   useEffect(() => {
     if (!open) return;
-    setName(user.name);
     setUsername(user.username);
     setBio(user.bio ?? "");
     setAvatar(user.avatar ?? "");
@@ -127,7 +124,7 @@ export function ProfileSettings({
     setAvatarBusy(false);
     setTab("profile");
     setCustom(readCustomization());
-  }, [open, user.name, user.username, user.bio, user.avatar]);
+  }, [open, user.username, user.bio, user.avatar]);
 
   useEffect(() => {
     if (!open) return;
@@ -177,7 +174,6 @@ export function ProfileSettings({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(),
           username: username.trim().toLowerCase(),
           bio: bio.trim() === "" ? null : bio.trim(),
           avatar: avatar.trim() === "" ? null : avatar.trim(),
@@ -261,7 +257,7 @@ export function ProfileSettings({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatar} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    initials(name || user.name)
+                    initials(username || user.username)
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -314,17 +310,6 @@ export function ProfileSettings({
                   ) : null}
                 </div>
               </div>
-
-              <label className="block">
-                <span className="text-[11px] text-white/40">Имя</span>
-                <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  className="field mt-1.5 text-[13px]"
-                  placeholder="Как вас называть"
-                  maxLength={40}
-                />
-              </label>
 
               <label className="block">
                 <span className="text-[11px] text-white/40">Никнейм</span>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { currentUser } from "@/lib/api-auth";
 import { getRoom } from "@/lib/online-room-store";
 import { generateOnlineRound } from "@/lib/online-round";
 
@@ -10,6 +11,11 @@ export async function POST(
   request: Request,
   { params }: { params: { code: string } },
 ) {
+  const user = await currentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Нужно войти в аккаунт" }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

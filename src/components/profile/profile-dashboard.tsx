@@ -39,7 +39,6 @@ import {
 
 type User = {
   id: string;
-  name: string;
   username: string;
   email: string;
   avatar: string | null;
@@ -71,7 +70,7 @@ type PlaylistRow = {
   isPublic: boolean;
   createdAt: string;
   updatedAt: string;
-  owner: { id: string; name: string; avatar: string | null };
+  owner: { id: string; username: string; avatar: string | null };
   saves: number;
   likes: number;
   plays: number;
@@ -80,7 +79,7 @@ type PlaylistRow = {
   likedByMe: boolean;
 };
 
-type FriendUser = { id: string; name: string; avatar: string | null };
+type FriendUser = { id: string; username: string; avatar: string | null };
 
 type FriendsData = {
   accepted: { id: string; friend: FriendUser; createdAt: string }[];
@@ -92,7 +91,7 @@ type CommentRow = {
   id: string;
   body: string;
   createdAt: string;
-  author: { id: string; name: string; avatar: string | null };
+  author: { id: string; username: string; avatar: string | null };
 };
 
 const ACHIEVEMENTS_DEF = [
@@ -270,7 +269,7 @@ export function ProfileDashboard({
       if (!res.ok) throw new Error(data.error ?? "Не удалось отправить");
       setFriendMsg(
         data.status === "accepted"
-          ? `Теперь вы друзья с ${data.user?.name ?? ""}`
+          ? `Теперь вы друзья с @${data.user?.username ?? ""}`
           : "Заявка отправлена",
       );
       setFriendQuery("");
@@ -448,14 +447,13 @@ export function ProfileDashboard({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={user.avatar} alt="" className="h-full w-full object-cover" />
             ) : (
-              initials(user.name)
+              initials(user.username)
             )}
           </div>
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-[18px] font-semibold text-white">{user.name}</h1>
-            <p className="mt-0.5 text-[12px] font-medium text-white/45">@{user.username}</p>
-            <p className="text-[13px] text-white/40">{user.email}</p>
+            <h1 className="text-[18px] font-semibold text-white">@{user.username}</h1>
+            <p className="mt-0.5 text-[12px] font-medium text-white/45">{user.email}</p>
             {user.bio ? (
               <p className="mt-2 max-w-[640px] text-[13px] leading-relaxed text-white/55">
                 {user.bio}
@@ -702,7 +700,7 @@ export function ProfileDashboard({
                       {pl.trackCount} треков · {pl.isPublic ? "публичный" : "приватный"}
                     </p>
                     <p className="mt-0.5 text-[10px] text-white/30">
-                      от {pl.owner.name}
+                      от @{pl.owner.username}
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-white/45">
                       <span className="inline-flex items-center gap-1 text-rose-300/70">
@@ -810,7 +808,7 @@ export function ProfileDashboard({
                 <div key={r.id} className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
                   <div className="flex items-center gap-3">
                     <Avatar user={r.user} />
-                    <span className="text-[13px] font-semibold text-white">{r.user.name}</span>
+                    <span className="text-[13px] font-semibold text-white">@{r.user.username}</span>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -844,7 +842,7 @@ export function ProfileDashboard({
                 <div key={r.id} className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
                   <div className="flex items-center gap-3">
                     <Avatar user={r.user} />
-                    <span className="text-[13px] font-semibold text-white">{r.user.name}</span>
+                    <span className="text-[13px] font-semibold text-white">@{r.user.username}</span>
                   </div>
                   <button
                     type="button"
@@ -871,7 +869,7 @@ export function ProfileDashboard({
                 <div key={r.id} className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
                   <div className="flex items-center gap-3">
                     <Avatar user={r.friend} />
-                    <span className="text-[13px] font-semibold text-white">{r.friend.name}</span>
+                    <span className="text-[13px] font-semibold text-white">@{r.friend.username}</span>
                   </div>
                   <button
                     type="button"
@@ -922,7 +920,7 @@ export function ProfileDashboard({
                   <div className="flex items-center gap-2.5">
                     <Avatar user={c.author} />
                     <div>
-                      <p className="text-[12.5px] font-bold text-white">{c.author.name}</p>
+                      <p className="text-[12.5px] font-bold text-white">@{c.author.username}</p>
                       <p className="text-[9px] text-white/30">
                         {new Date(c.createdAt).toLocaleString("ru-RU")}
                       </p>
@@ -991,14 +989,14 @@ export function ProfileDashboard({
   );
 }
 
-function Avatar({ user }: { user: { name: string; avatar: string | null } }) {
+function Avatar({ user }: { user: { username: string; avatar: string | null } }) {
   return (
     <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-white/[0.1] bg-white/[0.05] text-[11px] font-bold text-white">
       {user.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={user.avatar} alt="" className="h-full w-full object-cover" />
       ) : (
-        initials(user.name)
+        initials(user.username)
       )}
     </span>
   );

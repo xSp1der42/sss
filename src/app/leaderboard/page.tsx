@@ -74,13 +74,10 @@ function BoardCard({
                   {row.rank}
                 </span>
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.08] text-[12px] font-bold">
-                  {row.name[0]}
+                  {row.username[0]?.toUpperCase() ?? "?"}
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-white">
-                    {row.name}
-                  </span>
-                  <span className="block truncate text-[11px] text-white/35">
                     @{row.username}
                   </span>
                 </span>

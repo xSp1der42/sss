@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { currentUser } from "@/lib/api-auth";
 import {
   getRoom,
   updateRoomConfig,
@@ -19,6 +20,11 @@ export async function GET(
   request: Request,
   { params }: { params: { code: string } },
 ) {
+  const user = await currentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Нужно войти в аккаунт" }, { status: 401 });
+  }
+
   const room = getRoom(params.code);
   if (!room) {
     return NextResponse.json({ error: "Комната не найдена" }, { status: 404 });
@@ -174,6 +180,11 @@ export async function PATCH(
   request: Request,
   { params }: { params: { code: string } },
 ) {
+  const user = await currentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Нужно войти в аккаунт" }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

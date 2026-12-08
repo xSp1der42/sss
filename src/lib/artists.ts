@@ -22,8 +22,9 @@ const cache = new Map<Category, CachedArtists>();
 
 /**
  * Spotify has cumulative track streams, so an artist score is the sum of the
- * artist's tracks in the seeded chart. Yandex values are already monthly
- * listeners repeated on each track, so the maximum is the artist audience.
+ * artist's tracks in the seeded chart. For Yandex, the per-track value is the
+ * track's own chart listeners, so the artist score comes from the separate
+ * monthly-listeners field stored on every one of the artist's rows.
  */
 async function buildArtists(category: Category): Promise<ArtistEntity[]> {
   const tracks = await prisma.track.findMany({
@@ -35,6 +36,7 @@ async function buildArtists(category: Category): Promise<ArtistEntity[]> {
       platformId: true,
       artistPlatformId: true,
       currentStreams: true,
+      artistListeners: true,
     },
     orderBy: { currentStreams: "desc" },
   });
@@ -43,13 +45,17 @@ async function buildArtists(category: Category): Promise<ArtistEntity[]> {
 
   for (const track of tracks) {
     const streams = Number(track.currentStreams);
+    const artistValue =
+      category === "YANDEX"
+        ? Number(track.artistListeners ?? track.currentStreams)
+        : streams;
     const existing = byArtist.get(track.artist);
 
     if (!existing) {
       byArtist.set(track.artist, {
         name: track.artist,
         category,
-        value: category === "YANDEX" ? streams : 0,
+        value: category === "YANDEX" ? artistValue : 0,
         topTitle: track.title,
         coverUrl: track.coverUrl,
         platformId: track.platformId,
@@ -63,7 +69,7 @@ async function buildArtists(category: Category): Promise<ArtistEntity[]> {
     artist.value =
       category === "SPOTIFY"
         ? artist.value + streams
-        : Math.max(artist.value, streams);
+        : Math.max(artist.value, artistValue);
   }
 
   return [...byArtist.values()].filter((artist) => artist.value > 0);

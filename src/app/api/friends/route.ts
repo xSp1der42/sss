@@ -33,22 +33,22 @@ export async function GET() {
         OR: [{ requesterId: userId }, { addresseeId: userId }],
       },
       include: {
-        requester: { select: { id: true, name: true, avatar: true } },
-        addressee: { select: { id: true, name: true, avatar: true } },
+        requester: { select: { id: true, username: true, avatar: true } },
+        addressee: { select: { id: true, username: true, avatar: true } },
       },
       orderBy: { updatedAt: "desc" },
     }),
     prisma.friendship.findMany({
       where: { addresseeId: userId, status: "PENDING" },
       include: {
-        requester: { select: { id: true, name: true, avatar: true } },
+        requester: { select: { id: true, username: true, avatar: true } },
       },
       orderBy: { createdAt: "desc" },
     }),
     prisma.friendship.findMany({
       where: { requesterId: userId, status: "PENDING" },
       include: {
-        addressee: { select: { id: true, name: true, avatar: true } },
+        addressee: { select: { id: true, username: true, avatar: true } },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -107,10 +107,9 @@ export async function POST(request: Request) {
         OR: [
           { email: parsed.data.query.toLowerCase() },
           { username: parsed.data.query.trim().toLowerCase() },
-          { name: { contains: parsed.data.query } },
         ],
       },
-      select: { id: true, name: true, username: true, email: true, avatar: true },
+      select: { id: true, username: true, email: true, avatar: true },
     });
 
     if (!target) {

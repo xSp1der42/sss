@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { OnlineLobby } from "@/components/online/online-lobby";
+import { currentUser } from "@/lib/api-auth";
 import {
   MARATHON_LIFE_OPTIONS,
   isGameFeed,
@@ -36,11 +38,16 @@ function numericOption(
   return options.includes(parsed) ? parsed : fallback;
 }
 
-export default function OnlinePage({
+export default async function OnlinePage({
   searchParams = {},
 }: {
   searchParams?: OnlineParams;
 }) {
+  const user = await currentUser();
+  if (!user) {
+    redirect("/login?callbackUrl=/online");
+  }
+
   const roomParam = firstValue(searchParams.room);
   const room = roomParam
     ? roomParam.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)
@@ -88,6 +95,7 @@ export default function OnlinePage({
       initialRoom={room && room.length >= 4 ? room : null}
       initialConfig={config}
       initialPlaylistIds={playlistIds}
+      playerName={user.name ?? "Игрок"}
     />
   );
 }

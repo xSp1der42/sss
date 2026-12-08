@@ -14,11 +14,6 @@ export const usernameSchema = z
   );
 
 export const registerSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Имя должно быть не короче 2 символов")
-    .max(40, "Имя должно быть не длиннее 40 символов"),
   username: usernameSchema,
   email: z.string().trim().toLowerCase().email("Введите корректный email").max(120),
   password: z
@@ -48,12 +43,6 @@ export const guessSchema = z.object({
 
 export const profileUpdateSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, "Имя должно быть не короче 2 символов")
-      .max(40, "Имя должно быть не длиннее 40 символов")
-      .optional(),
     username: usernameSchema.optional(),
     bio: z.string().trim().max(280, "Описание до 280 символов").optional(),
     avatar: z
@@ -71,7 +60,6 @@ export const profileUpdateSchema = z
   })
   .refine(
     (value) =>
-      value.name !== undefined ||
       value.username !== undefined ||
       value.bio !== undefined ||
       value.avatar !== undefined,

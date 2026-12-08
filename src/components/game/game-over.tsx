@@ -122,6 +122,16 @@ export function GameOver({
         <p className="mt-3 text-center text-[11px] text-white/35">
           Рекорд плейлиста сохранён на этом устройстве
         </p>
+      ) : saveState === "guest" ? (
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-white/35">
+          Без аккаунта результат не сохраняется и не попадает в лидерборд.{" "}
+          <Link
+            href={`/login?callbackUrl=${encodeURIComponent(backHref)}`}
+            className="font-semibold text-white/70 underline decoration-white/20 underline-offset-2 transition hover:text-white"
+          >
+            Войти
+          </Link>
+        </p>
       ) : null}
 
       <div className="mt-6 grid grid-cols-2 gap-3">

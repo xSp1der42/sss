@@ -58,6 +58,26 @@ function randomItem<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+/**
+ * Yandex rows keep the track's own chart listeners in `currentStreams`; 0 means
+ * the public API has no per-track number for that song, so it cannot be part of
+ * a number comparison. Spotify always has a value.
+ */
+function playableWhere(
+  category: Category,
+  extra: Prisma.TrackWhereInput = {},
+): Prisma.TrackWhereInput {
+  if (category !== "YANDEX") return { ...extra, category };
+
+  const streams =
+    extra.currentStreams && typeof extra.currentStreams === "object"
+      ? { ...(extra.currentStreams as Record<string, unknown>) }
+      : {};
+  streams.gt = 0;
+
+  return { ...extra, category, currentStreams: streams };
+}
+
 async function pickRandom(where: Prisma.TrackWhereInput): Promise<SelectedTrack | null> {
   const total = await prisma.track.count({ where });
   if (total === 0) return null;
@@ -390,11 +410,14 @@ export async function GET(request: Request) {
     if (feed !== "MIX" && left.category !== feed) {
       return NextResponse.json({ error: "Раунд устарел" }, { status: 404 });
     }
+    if (left.category === "YANDEX" && Number(left.currentStreams) <= 0) {
+      return NextResponse.json({ error: "Раунд устарел" }, { status: 404 });
+    }
     category = left.category as Category;
   } else {
     left = daily
-      ? await pickDaily({ category }, seed, step, exclude)
-      : await pickRandom({ category });
+      ? await pickDaily(playableWhere(category), seed, step, exclude)
+      : await pickRandom(playableWhere(category));
   }
 
   if (!left) {
@@ -408,24 +431,26 @@ export async function GET(request: Request) {
 
   let right = daily
     ? await pickDaily(
-        { category, currentStreams: { not: left.currentStreams } },
+        playableWhere(category, { currentStreams: { not: left.currentStreams } }),
         seed,
         step + 1,
         exclude,
       )
-    : await pickRandom({
-        category,
-        id: { notIn: [...exclude] },
-        currentStreams: { not: left.currentStreams },
-      });
+    : await pickRandom(
+        playableWhere(category, {
+          id: { notIn: [...exclude] },
+          currentStreams: { not: left.currentStreams },
+        }),
+      );
 
   if (!right) {
     // The database may be small; allow previously seen tracks as a last resort.
-    right = await pickRandom({
-      category,
-      id: { not: left.id },
-      currentStreams: { not: left.currentStreams },
-    });
+    right = await pickRandom(
+      playableWhere(category, {
+        id: { not: left.id },
+        currentStreams: { not: left.currentStreams },
+      }),
+    );
   }
 
   if (!right) {

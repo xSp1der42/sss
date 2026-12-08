@@ -8,6 +8,7 @@ import {
   searchSpotifyTrack,
 } from "@/lib/sync/spotify";
 import {
+  fetchYandexChartListeners,
   fetchYandexMonthlyListeners,
   searchYandexArtist,
 } from "@/lib/sync/yandex";
@@ -149,8 +150,9 @@ async function syncYandex(errors: string[]): Promise<SyncSummary["yandex"]> {
   stats.total = tracks.length;
   if (!tracks.length) return stats;
 
-  // Every track of the same artist shares one monthly-listeners value, so fetch
-  // the artist page once instead of once per track.
+  // Artist monthly listeners are shared by every track of that artist, so fetch
+  // the artist page once. Per-track chart listeners still come from the artist's
+  // track list and are stored in `currentStreams`.
   const groups = new Map<
     string,
     { artistId: string | null; artistName: string; tracks: typeof tracks }
@@ -188,25 +190,35 @@ async function syncYandex(errors: string[]): Promise<SyncSummary["yandex"]> {
         throw new Error("monthly listeners are not available");
       }
 
-      const changed = group.tracks.filter(
-        (track) =>
-          listeners !== Number(track.currentStreams) ||
-          track.artistPlatformId !== artistId,
-      );
+      const chartListeners = await fetchYandexChartListeners(artistId);
 
-      if (changed.length > 0) {
-        await prisma.track.updateMany({
-          where: { id: { in: changed.map((track) => track.id) } },
+      let changed = 0;
+      for (const track of group.tracks) {
+        const trackListeners =
+          (track.platformId && chartListeners.get(track.platformId)) || 0;
+        const artistListeners = Number(track.artistListeners ?? 0);
+        if (
+          trackListeners === Number(track.currentStreams) &&
+          listeners === artistListeners &&
+          track.artistPlatformId === artistId
+        ) {
+          continue;
+        }
+
+        await prisma.track.update({
+          where: { id: track.id },
           data: {
-            currentStreams: BigInt(listeners),
+            currentStreams: BigInt(trackListeners),
+            artistListeners: BigInt(listeners),
             artistPlatformId: artistId,
             lastUpdated: new Date(),
           },
         });
-        stats.updated += changed.length;
+        changed += 1;
       }
 
-      stats.unchanged += group.tracks.length - changed.length;
+      stats.updated += changed;
+      stats.unchanged += group.tracks.length - changed;
     } catch (error) {
       stats.failed += group.tracks.length;
       errors.push(`Yandex ${group.artistName}: ${errorMessage(error)}`);

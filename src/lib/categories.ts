@@ -30,12 +30,12 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     id: "YANDEX",
     label: "Яндекс Музыка",
     shortLabel: "Слушатели",
-    metric: "Слушатели в месяц",
-    metricHint: "Ежемесячная аудитория артиста по публичной статистике Яндекс Музыки",
+    metric: "Слушатели трека",
+    metricHint: "Слушатели трека в чарте Яндекс Музыки",
     unit: "слушателей",
     accent: "#ffb800",
     accentSoft: "rgba(255, 184, 0, 0.14)",
-    source: "Яндекс Музыка · статистика артиста",
+    source: "Яндекс Музыка · чарт и статистика артиста",
   },
 };
 

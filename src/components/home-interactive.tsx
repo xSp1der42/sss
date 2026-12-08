@@ -329,11 +329,11 @@ export function HomeInteractive({
                             className="h-full w-full rounded-full object-cover"
                           />
                         ) : (
-                          initials(entry.name)
+                          initials(entry.username)
                         )}
                       </span>
                       <span className="truncate font-medium text-white/80">
-                        {entry.name}
+                        @{entry.username}
                       </span>
                     </div>
                     <span className="font-mono font-semibold text-white tabular">

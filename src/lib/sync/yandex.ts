@@ -92,3 +92,43 @@ export async function fetchYandexMonthlyListeners(artistId: number | string): Pr
   }
   return Number(match[1]);
 }
+
+/**
+ * Per-track chart listeners for one artist. The public API only exposes a
+ * listener count for tracks that have appeared in a Yandex chart; other tracks
+ * come back without `chart`, so they get no per-track value (0).
+ */
+export async function fetchYandexChartListeners(
+  artistId: number | string,
+): Promise<Map<string, number>> {
+  const url = new URL(`${API_URL}/artists/${artistId}/tracks`);
+  url.searchParams.set("page", "0");
+  url.searchParams.set("pageSize", "1000");
+
+  const response = await fetch(url, {
+    headers: { "user-agent": USER_AGENT, accept: "application/json" },
+    signal: AbortSignal.timeout(25_000),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new Error(`Yandex artist tracks failed with ${response.status}`);
+  }
+
+  const data = (await response.json()) as {
+    result?: {
+      tracks?: Array<{
+        id: number | string;
+        chart?: { listeners?: number };
+      }>;
+    };
+  };
+
+  const listeners = new Map<string, number>();
+  for (const track of data.result?.tracks ?? []) {
+    const value = track.chart?.listeners;
+    if (typeof value === "number" && value > 0) {
+      listeners.set(String(track.id), value);
+    }
+  }
+  return listeners;
+}

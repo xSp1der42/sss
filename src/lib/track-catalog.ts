@@ -6,7 +6,9 @@ import { prisma } from "@/lib/prisma";
 /** Playlist-only minimums. Kept separate from normal modes so solo stays curated. */
 export const PLAYLIST_MIN_STREAMS_BY_CATEGORY: Record<Category, number> = {
   SPOTIFY: 10_000_000,
-  YANDEX: 100_000,
+  // Yandex per-track values are chart listeners, and only charted tracks carry
+  // a real per-track number. 1 keeps them while excluding rows migrated to 0.
+  YANDEX: 1,
 };
 
 export function minPlaylistStreams(category: Category): number {

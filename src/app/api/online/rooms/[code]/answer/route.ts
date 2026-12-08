@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { currentUser } from "@/lib/api-auth";
 import { getRoom, submitAnswer } from "@/lib/online-room-store";
 
 export const runtime = "nodejs";
@@ -9,6 +10,11 @@ export async function POST(
   request: Request,
   { params }: { params: { code: string } },
 ) {
+  const user = await currentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Нужно войти в аккаунт" }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

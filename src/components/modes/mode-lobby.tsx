@@ -10,6 +10,7 @@ import {
   Heart,
   Layers,
   ListMusic,
+  Lock,
   Mic2,
   Play,
   RotateCcw,
@@ -206,7 +207,7 @@ function PlaylistSourceRow({
   );
 }
 
-export function ModeLobby() {
+export function ModeLobby({ canUsePlaylists }: { canUsePlaylists: boolean }) {
   const router = useRouter();
   const [config, setConfig] = useState<GameConfig>(DEFAULT_GAME_CONFIG);
   const [animations, setAnimations] = useState(true);
@@ -228,9 +229,9 @@ export function ModeLobby() {
       setAnimations(stored.animations);
     }
     setMutedState(isMuted());
-    setPlaylists(readPlaylists());
+    setPlaylists(canUsePlaylists ? readPlaylists() : []);
     setReady(true);
-  }, []);
+  }, [canUsePlaylists]);
 
   useEffect(() => {
     if (!ready) return;
@@ -375,7 +376,9 @@ export function ModeLobby() {
               <span className="font-mono text-[10px] text-white/25">01</span>
             </div>
 
-            <div className="mt-4 max-h-[300px] space-y-2 overflow-y-auto pr-1">
+            {canUsePlaylists ? (
+              <>
+                <div className="mt-4 max-h-[300px] space-y-2 overflow-y-auto pr-1">
               <PlaylistSourceRow
                 active={!selectedPlaylist}
                 onClick={() => setSelectedPlaylistId(null)}
@@ -486,6 +489,33 @@ export function ModeLobby() {
                 </p>
               )}
             </form>
+              </>
+            ) : (
+              <div className="mt-4 rounded-[20px] border border-[#b06bff]/25 bg-[#b06bff]/[0.06] p-4">
+                <div className="flex items-start gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#b06bff]/35 bg-[#b06bff]/12 text-[#c89bff]">
+                    <Lock size={16} strokeWidth={1.9} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-bold text-white">
+                      Плейлисты доступны после входа
+                    </p>
+                    <p className="mt-1 text-[10.5px] leading-relaxed text-white/40">
+                      Свои наборы треков и игра по ссылке — только для
+                      авторизованных игроков. Обычный режим с каталогом доступен
+                      без аккаунта.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/login?callbackUrl=/modes"
+                  className="btn mt-3 h-9 w-full rounded-full bg-[#b06bff] text-[11px] font-black text-[#12061c] active:scale-95"
+                >
+                  Войти и играть по плейлистам
+                  <ArrowRight size={12} />
+                </Link>
+              </div>
+            )}
           </section>
 
           <section className="rounded-[26px] border border-white/[0.08] bg-[#0c0e12]/80 p-5 backdrop-blur-md sm:p-6">
@@ -916,20 +946,22 @@ export function ModeLobby() {
           </span>
           <div>
             <p className="text-[14px] font-bold text-white">
-              Свой плейлист — прямо из режимов
+              {canUsePlaylists
+                ? "Свой плейлист — прямо из режимов"
+                : "Плейлисты и онлайн — после входа"}
             </p>
             <p className="mt-1 max-w-[700px] text-[11.5px] leading-relaxed text-white/40">
-              Соберите набор из любых треков каталога от 1 млн прослушиваний,
-              выберите его на этом экране и запускайте с текущим форматом. Ссылку
-              можно отправить другу для дуэли или встречи.
+              {canUsePlaylists
+                ? "Соберите набор из треков каталога с реальной статистикой, выберите его на этом экране и запускайте с текущим форматом. Ссылку можно отправить другу для дуэли или встречи."
+                : "Обычная игра доступна без аккаунта. Войдите, чтобы собирать плейлисты, сохранять результаты и играть онлайн с друзьями."}
             </p>
           </div>
         </div>
         <Link
-          href="/playlists"
+          href={canUsePlaylists ? "/playlists" : "/login?callbackUrl=/modes"}
           className="btn h-10 shrink-0 rounded-full border border-[#b06bff]/35 bg-[#b06bff]/12 px-4 text-[11.5px] font-semibold text-[#d9bbff] transition hover:border-[#b06bff]/60 hover:text-white"
         >
-          Собрать плейлист
+          {canUsePlaylists ? "Собрать плейлист" : "Войти"}
           <ArrowRight size={13} />
         </Link>
       </section>

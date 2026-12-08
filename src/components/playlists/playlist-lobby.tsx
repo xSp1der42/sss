@@ -388,9 +388,9 @@ export function PlaylistLobby() {
             <span className="text-[#c89bff]">плейлист</span>
           </h1>
           <p className="mt-3 max-w-[720px] text-[14px] leading-relaxed text-white/50 sm:text-[15px]">
-            Любые треки каталога от 1 млн прослушиваний — в свой набор. Играйте
-            сам, передавайте ссылку другу или используйте плейлист как колоду
-            для встречи.
+            Треки каталога с реальной статистикой — в свой набор. Играйте сам,
+            передавайте ссылку другу или используйте плейлист как колоду для
+            встречи.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
@@ -499,7 +499,7 @@ export function PlaylistLobby() {
                   {playlist.name}
                 </h3>
                 <p className="mt-1 text-[11px] text-white/40">
-                  {playlist.trackCount} треков · от {playlist.owner?.name}
+                  {playlist.trackCount} треков · от @{playlist.owner?.username}
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-white/45">
                   <span className="inline-flex items-center gap-1 text-rose-300/70">

@@ -135,10 +135,12 @@ export function OnlineLobby({
   initialRoom,
   initialConfig,
   initialPlaylistIds = [],
+  playerName: initialPlayerName,
 }: {
   initialRoom: string | null;
   initialConfig: GameConfig | null;
   initialPlaylistIds?: string[] | null;
+  playerName: string;
 }) {
   const [config, setConfig] = useState<GameConfig>(
     initialConfig ?? DEFAULT_ONLINE_CONFIG,
@@ -152,7 +154,7 @@ export function OnlineLobby({
   );
   const [roundTime, setRoundTime] = useState(15);
   const [playerId, setPlayerId] = useState("");
-  const [playerName, setPlayerName] = useState("");
+  const [playerName] = useState(initialPlayerName);
   const [roomCode, setRoomCode] = useState<string | null>(initialRoom);
 
   useEffect(() => {
@@ -163,8 +165,6 @@ export function OnlineLobby({
       window.localStorage.setItem("hol:playerId", id);
     }
     setPlayerId(id);
-    const name = window.localStorage.getItem("hol:playerName") || "Игрок";
-    setPlayerName(name);
   }, []);
 
   useEffect(() => {
@@ -234,7 +234,6 @@ export function OnlineLobby({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           playerId,
-          name: playerName,
           config: {
             feed: config.feed,
             kind: config.kind,
@@ -261,7 +260,7 @@ export function OnlineLobby({
       const res = await fetch(`/api/online/rooms/${code}/join`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ playerId, name: playerName }),
+        body: JSON.stringify({ playerId }),
       });
       const data = (await res.json()) as { room?: { code: string }; error?: string };
       if (!res.ok) throw new Error(data.error ?? "Не удалось войти");

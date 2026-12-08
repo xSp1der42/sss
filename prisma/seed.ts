@@ -8,8 +8,16 @@ const prisma = new PrismaClient();
 
 async function seedTracks() {
   const rows = [
-    ...spotifyTracks.map((track) => ({ ...track, category: "SPOTIFY" as const })),
-    ...yandexTracks.map((track) => ({ ...track, category: "YANDEX" as const })),
+    ...spotifyTracks.map((track) => ({
+      ...track,
+      category: "SPOTIFY" as const,
+      artistListeners: undefined as number | undefined,
+    })),
+    ...yandexTracks.map((track) => ({
+      ...track,
+      category: "YANDEX" as const,
+      artistListeners: (track as { artistListeners?: number }).artistListeners,
+    })),
   ];
 
   // The generated catalogue is large, so replace it in batches instead of
@@ -32,6 +40,8 @@ async function seedTracks() {
             platformId: track.platformId,
             artistPlatformId: track.artistPlatformId ?? null,
             currentStreams: BigInt(track.streams),
+            artistListeners:
+              track.artistListeners != null ? BigInt(track.artistListeners) : null,
             lastUpdated: now,
           },
         }),

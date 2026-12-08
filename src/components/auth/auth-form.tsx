@@ -35,7 +35,6 @@ export function AuthForm({
   const router = useRouter();
   const isLogin = mode === "login";
 
-  const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,10 +46,6 @@ export function AuthForm({
     event.preventDefault();
     setError(null);
 
-    if (!isLogin && name.trim().length < 2) {
-      setError("Имя должно быть не короче 2 символов");
-      return;
-    }
     if (!isLogin && !/^[a-zа-яё0-9_]{3,20}$/u.test(username.trim().toLowerCase())) {
       setError("Никнейм: 3–20 символов, буквы, цифры и подчёркивание");
       return;
@@ -66,7 +61,7 @@ export function AuthForm({
         const response = await fetch("/api/register", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name: name.trim(), username: username.trim().toLowerCase(), email, password }),
+          body: JSON.stringify({ username: username.trim().toLowerCase(), email, password }),
         });
         const data = (await response.json()) as { error?: string };
         if (!response.ok) {
@@ -111,23 +106,6 @@ export function AuthForm({
       </p>
 
       <form onSubmit={handleSubmit} className="mt-7 space-y-4" noValidate>
-        {!isLogin ? (
-          <div>
-            <FieldLabel htmlFor="name">Имя</FieldLabel>
-            <input
-              id="name"
-              className="field"
-              type="text"
-              placeholder="Как вас называть"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={40}
-              required
-            />
-          </div>
-        ) : null}
-
         {!isLogin ? (
           <div>
             <FieldLabel htmlFor="username">Никнейм</FieldLabel>

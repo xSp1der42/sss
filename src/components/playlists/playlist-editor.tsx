@@ -468,8 +468,9 @@ export function PlaylistEditor({
           </h1>
           <p className="mt-2 max-w-[720px] text-[13.5px] leading-relaxed text-white/48">
             Найдите треки каталога и соберите свой набор. Для плейлистов доступны
-            треки Spotify от 10 млн стримов и Яндекс Музыки от 100 тыс.
-            прослушиваний. Ссылкой можно поделиться — друг откроет эти же треки.
+            треки Spotify от 10 млн стримов и треки Яндекс Музыки с реальной
+            статистикой в чарте. Ссылкой можно поделиться — друг откроет эти же
+            треки.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-[0.13em] text-white/40">
@@ -813,8 +814,8 @@ export function PlaylistEditor({
       >
         <p className="text-[11.5px] leading-relaxed text-white/45">
           Здесь больше места для поиска. Треки добавляются прямо в плейлист —
-          окно можно не закрывать. Доступны Spotify от 10 млн стримов и Яндекс
-          Музыка от 100 тыс. прослушиваний.
+          окно можно не закрывать. Доступны Spotify от 10 млн стримов и треки
+          Яндекс Музыки с реальной статистикой в чарте.
         </p>
         {renderSearchPanel("modal")}
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-4">

@@ -1,10 +1,12 @@
 import { ArrowLeft, ListMusic } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { Game } from "@/components/game/game";
 import { PlaylistPlayTracker } from "@/components/playlists/playlist-play-tracker";
 import { SharedPlaylistBar } from "@/components/playlists/shared-playlist-bar";
+import { currentUser } from "@/lib/api-auth";
 import { DEFAULT_GAME_CONFIG, type GameConfig } from "@/lib/game-config";
 import {
   parsePlaylistIds,
@@ -73,6 +75,18 @@ export default async function PlaylistPlayPage({
 }: {
   searchParams: Record<string, string | string[] | undefined>;
 }) {
+  const user = await currentUser();
+  if (!user) {
+    const query = new URLSearchParams(
+      searchParams as Record<string, string>,
+    ).toString();
+    redirect(
+      `/login?callbackUrl=${encodeURIComponent(
+        `/playlists/play${query ? `?${query}` : ""}`,
+      )}`,
+    );
+  }
+
   const ids = parsePlaylistIds(searchParams.ids ?? searchParams.playlist);
   const settings: PlaylistSettings = playlistSettingsFromParams(searchParams);
   const name =

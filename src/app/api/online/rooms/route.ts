@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { currentUser } from "@/lib/api-auth";
 import { getRoom, createRoom } from "@/lib/online-room-store";
 import type { OnlineRoomConfig } from "@/lib/online-room-store";
 
@@ -18,6 +19,11 @@ function makeRoomCode(): string {
 }
 
 export async function POST(request: Request) {
+  const user = await currentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Нужно войти в аккаунт" }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -27,7 +33,6 @@ export async function POST(request: Request) {
 
   const data = body as {
     playerId?: string;
-    name?: string;
     config?: Partial<OnlineRoomConfig>;
   };
 
@@ -64,7 +69,7 @@ export async function POST(request: Request) {
   };
 
   const code = makeRoomCode();
-  const room = createRoom(code, playerId, data.name?.trim() || "Хост", config);
+  const room = createRoom(code, playerId, user.name ?? "Игрок", config);
 
   return NextResponse.json({ room, playerId });
 }

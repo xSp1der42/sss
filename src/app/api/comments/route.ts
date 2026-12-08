@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const comments = await prisma.profileComment.findMany({
     where: { profileId },
     include: {
-      author: { select: { id: true, name: true, avatar: true } },
+      author: { select: { id: true, username: true, avatar: true } },
     },
     orderBy: { createdAt: "desc" },
     take: 50,
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       body: parsed.data.body,
     },
     include: {
-      author: { select: { id: true, name: true, avatar: true } },
+      author: { select: { id: true, username: true, avatar: true } },
     },
   });
 

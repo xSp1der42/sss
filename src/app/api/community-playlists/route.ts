@@ -45,7 +45,7 @@ export async function GET(request: Request) {
   const playlists = await prisma.communityPlaylist.findMany({
     where,
     include: {
-      owner: { select: { id: true, name: true, avatar: true } },
+      owner: { select: { id: true, username: true, avatar: true } },
       _count: { select: { saves: true, likes: true } },
       saves: userId
         ? { where: { userId }, select: { id: true } }
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
           isPublic,
         },
         include: {
-          owner: { select: { id: true, name: true, avatar: true } },
+          owner: { select: { id: true, username: true, avatar: true } },
           _count: { select: { saves: true } },
         },
       })
@@ -160,7 +160,7 @@ export async function POST(request: Request) {
           isPublic,
         },
         include: {
-          owner: { select: { id: true, name: true, avatar: true } },
+          owner: { select: { id: true, username: true, avatar: true } },
           _count: { select: { saves: true } },
         },
       });

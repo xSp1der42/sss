@@ -45,7 +45,7 @@ export async function PATCH(
     where: { id: params.id },
     data: { isPublic: data.isPublic },
     include: {
-      owner: { select: { id: true, name: true, avatar: true } },
+      owner: { select: { id: true, username: true, avatar: true } },
       _count: { select: { saves: true, likes: true } },
     },
   });

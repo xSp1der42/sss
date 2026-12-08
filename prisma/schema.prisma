@@ -15,7 +15,6 @@ model User {
   id        String   @id @default(cuid()) @map("_id")
   email     String   @unique
   username  String   @unique
-  name      String
   password  String
   avatar    String?
   bio       String?
@@ -138,6 +137,7 @@ model Track {
   platformId       String?
   artistPlatformId String?
   currentStreams   BigInt
+  artistListeners  BigInt?
   popularity       Int?
   lastUpdated      DateTime @default(now())
 

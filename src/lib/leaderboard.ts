@@ -86,7 +86,7 @@ export async function getLeaderboard(
     ids.size > 0
       ? await prisma.user.findMany({
           where: { id: { in: [...ids] } },
-          select: { id: true, name: true, username: true, avatar: true },
+          select: { id: true, username: true, avatar: true },
         })
       : [];
 
@@ -95,7 +95,6 @@ export async function getLeaderboard(
     const user = userMap.get(row.userId);
     return {
       userId: row.userId,
-      name: user?.name ?? "Игрок",
       username: user?.username ?? "player",
       avatar: user?.avatar ?? null,
       score: row.score,

@@ -27,7 +27,7 @@ type PlaylistRow = {
   isPublic: boolean;
   createdAt: string;
   updatedAt: string;
-  owner: { id: string; name: string; avatar: string | null };
+  owner: { id: string; username: string; avatar: string | null };
   saves: number;
   likes: number;
   plays: number;
@@ -77,7 +77,6 @@ export default async function ProfilePage() {
         where: { id: userId },
         select: {
           id: true,
-          name: true,
           username: true,
           email: true,
           avatar: true,
@@ -93,7 +92,7 @@ export default async function ProfilePage() {
       prisma.communityPlaylist.findMany({
         where: { ownerId: userId },
         include: {
-          owner: { select: { id: true, name: true, avatar: true } },
+          owner: { select: { id: true, username: true, avatar: true } },
           _count: { select: { saves: true, likes: true } },
           likes: { where: { userId }, select: { id: true } },
         },
@@ -103,7 +102,7 @@ export default async function ProfilePage() {
       prisma.communityPlaylist.findMany({
         where: { isPublic: true, saves: { some: { userId } } },
         include: {
-          owner: { select: { id: true, name: true, avatar: true } },
+          owner: { select: { id: true, username: true, avatar: true } },
           _count: { select: { saves: true, likes: true } },
           saves: { where: { userId }, select: { id: true } },
           likes: { where: { userId }, select: { id: true } },
@@ -114,7 +113,7 @@ export default async function ProfilePage() {
       prisma.communityPlaylist.findMany({
         where: { isPublic: true, likes: { some: { userId } } },
         include: {
-          owner: { select: { id: true, name: true, avatar: true } },
+          owner: { select: { id: true, username: true, avatar: true } },
           _count: { select: { saves: true, likes: true } },
           saves: { where: { userId }, select: { id: true } },
           likes: { where: { userId }, select: { id: true } },
@@ -130,22 +129,22 @@ export default async function ProfilePage() {
               OR: [{ requesterId: userId }, { addresseeId: userId }],
             },
             include: {
-              requester: { select: { id: true, name: true, avatar: true } },
-              addressee: { select: { id: true, name: true, avatar: true } },
+              requester: { select: { id: true, username: true, avatar: true } },
+              addressee: { select: { id: true, username: true, avatar: true } },
             },
             orderBy: { updatedAt: "desc" },
           }),
           prisma.friendship.findMany({
             where: { addresseeId: userId, status: "PENDING" },
             include: {
-              requester: { select: { id: true, name: true, avatar: true } },
+              requester: { select: { id: true, username: true, avatar: true } },
             },
             orderBy: { createdAt: "desc" },
           }),
           prisma.friendship.findMany({
             where: { requesterId: userId, status: "PENDING" },
             include: {
-              addressee: { select: { id: true, name: true, avatar: true } },
+              addressee: { select: { id: true, username: true, avatar: true } },
             },
             orderBy: { createdAt: "desc" },
           }),
@@ -172,7 +171,7 @@ export default async function ProfilePage() {
       prisma.profileComment.findMany({
         where: { profileId: userId },
         include: {
-          author: { select: { id: true, name: true, avatar: true } },
+          author: { select: { id: true, username: true, avatar: true } },
         },
         orderBy: { createdAt: "desc" },
         take: 50,
@@ -217,7 +216,6 @@ export default async function ProfilePage() {
         userId={userId}
         user={{
           id: user.id,
-          name: user.name,
           username: user.username,
           email: user.email,
           avatar: user.avatar,
